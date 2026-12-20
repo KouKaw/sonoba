@@ -30,6 +30,7 @@ pub const ACTIONS: usize = 5; // one shot, live, clear, show the original, copy
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Config {
+    pub external: crate::external_api::Config,
     pub model: String, // a file in the models folder
     pub model_folder: String, // where the translation models are kept; "" for the app's own folder
     pub device: Device,
@@ -64,6 +65,7 @@ impl Default for Config {
     fn default() -> Self {
         let ctrl_alt = |key: char| Hotkey { mods: MOD_CONTROL | MOD_ALT, key: key as u32 };
         Self {
+            external: crate::external_api::Config { url: crate::external_api::DEFAULT_URL.into(), ..Default::default() },
             model: models::DEFAULT.to_string(),
             model_folder: String::new(),
             device: Device::Auto,
@@ -97,6 +99,11 @@ impl Config {
         if let Some(model) = saved["model"].as_str() {
             config.model = model.to_string();
         }
+        let external = &saved["external"];
+        config.external.enabled = external["enabled"].as_bool().unwrap_or(false);
+        config.external.url = external["url"].as_str().unwrap_or(crate::external_api::DEFAULT_URL).to_string();
+        config.external.model = external["model"].as_str().unwrap_or("").to_string();
+        config.external.plamo = external["plamo"].as_bool().unwrap_or(false);
         config.model_folder = saved["model_folder"].as_str().unwrap_or("").to_string();
         config.device = match saved["device"].as_str() {
             Some("cpu") => Device::Cpu,
@@ -147,6 +154,8 @@ impl Config {
             Device::Cpu => "cpu",
         };
         let saved = json!({
+            "external": { "enabled": self.external.enabled, "url": self.external.url,
+                          "model": self.external.model, "plamo": self.external.plamo },
             "model": self.model,
             "model_folder": self.model_folder,
             "device": device,
@@ -235,6 +244,17 @@ pub fn update(change: impl FnOnce(&mut Config)) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn external_api_is_opt_in_and_settings_round_trip() {
+        let mut config = Config::parse(r#"{"target":"ja"}"#);
+        assert!(!config.external.enabled);
+        assert_eq!(config.external.url, crate::external_api::DEFAULT_URL);
+        config.external.enabled = true;
+        config.external.model = "plamo-test".into();
+        config.external.plamo = true;
+        assert_eq!(Config::parse(&config.to_json()).external, config.external);
+    }
 
     #[test]
     fn the_old_profile_folder_moves_over_once() {

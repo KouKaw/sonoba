@@ -8,11 +8,13 @@
 
 This English version was translated from the Japanese README by PLaMo 3 Translate 2B, the model this app uses, and then corrected where it was wrong.
 
-This is a tray app for Windows. It performs OCR on any area of the screen, replacing text with translations. You can choose from Japanese, easy Japanese, English, Korean, or Chinese as the target. Like Google Translate's image translation, it overlays the translation on top of the original text. All processing is completed entirely on your PC.
+This is a tray app for Windows. It performs OCR on any area of the screen, replacing text with translations. You can choose from Japanese, easy Japanese, English, Korean, or Chinese as the target. Like Google Translate's image translation, it overlays the translation on top of the original text. By default, all processing is completed on your PC.
 
 **[Download Sonoba (zip)](https://github.com/paisu-supai/sonoba/releases/latest/download/sonoba.zip)** (for Windows 11, 72MB, always the latest version). Previous versions and changes are in [Releases](https://github.com/paisu-supai/sonoba/releases).
 
 Built with PLaMo.
+
+[External translation API setup (LM Studio; Japanese)](docs/external-translation-api.md)
 
 ## Getting started
 
