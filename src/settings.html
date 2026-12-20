@@ -186,6 +186,17 @@ kbd { font: inherit; font-size: 12.5px; padding: 2px 8px; border: 1px solid var(
 
   <section id="model">
     <h1 data-t="nav_model"></h1>
+    <form class="card" id="external_api" autocomplete="off">
+      <div class="row"><label for="external_enabled" data-t="external_enabled"></label><input type="checkbox" id="external_enabled"></div>
+      <div class="row"><label for="external_url" data-t="external_url"></label><input type="text" id="external_url" placeholder="http://127.0.0.1:1234/v1" autocomplete="off" spellcheck="false"></div>
+      <div class="row"><label for="external_model" data-t="external_model"></label><input type="text" id="external_model" autocomplete="off" spellcheck="false"></div>
+      <div class="row"><label for="external_plamo" data-t="external_plamo"></label><input type="checkbox" id="external_plamo"></div>
+      <div class="row"><label for="external_key" data-t="external_key"></label><input type="password" id="external_key" maxlength="2048" autocomplete="new-password" spellcheck="false"></div>
+      <div class="status" id="external_key_status" aria-live="polite"></div>
+      <div class="row"><label for="external_key_remove" data-t="external_key_remove"></label><input type="checkbox" id="external_key_remove"></div>
+      <div class="status" data-t="external_note"></div>
+      <div class="actions"><button class="btn main" type="submit" data-t="external_save"></button></div>
+    </form>
     <div class="card">
       <div class="row"><div><b data-t="model"></b></div><div class="seg" id="families"></div></div>
       <div class="row" id="size_row"><div><b data-t="size"></b><small id="model_info"></small></div><div class="seg" id="sizes"></div></div>
@@ -285,6 +296,7 @@ kbd { font: inherit; font-size: 12.5px; padding: 2px 8px; border: 1px solid var(
     <div class="step" data-step="1">
       <h1 data-t="pick_model"></h1>
       <p data-t="pick_model_note"></p>
+      <button class="btn" data-external-settings data-t="external_settings"></button>
       <div id="intro_families"></div>
       <div class="seg" id="intro_sizes"></div>
       <p class="hint" id="intro_info" style="margin:8px 2px 0"></p>
@@ -294,6 +306,7 @@ kbd { font: inherit; font-size: 12.5px; padding: 2px 8px; border: 1px solid var(
     </div>
     <div class="step" data-step="2">
       <h1 id="lic_head"></h1>
+      <button class="btn" data-external-settings data-t="external_settings"></button>
       <div id="lic_plamo">
         <p data-t="lic_note"></p>
         <ul class="points">
@@ -347,6 +360,15 @@ const TEXT = {
     sc_devanagari: 'ヒンディー語など（デーヴァナーガリー）', sc_ta: 'タミル語', sc_te: 'テルグ語',
     tgt_ja: '日本語', tgt_easy: 'やさしい日本語', tgt_en: '英語', tgt_ko: '韓国語', tgt_hans: '中国語（簡体字）', tgt_hant: '中国語（繁体字）',
     easy_note: '翻訳先を「やさしい日本語」にすると、外国語をやさしい日本語に訳します。画面の日本語もやさしくしたいときは、翻訳元を「日本語も翻訳する」にします。範囲を選ぶときの上のバーでも切り替えられます。',
+    external_enabled: '外部翻訳 API を使う', external_url: 'API のベース URL', external_model: 'モデル ID',
+    external_plamo: 'PLaMo 3 Translate 形式（PFML3）', external_save: '接続設定を保存', external_settings: '外部翻訳 API を設定する',
+    external_key: 'API キー（任意）', external_key_remove: '保存済みのキーを削除',
+    external_key_saved: '現在の接続先にキーを保存済み。空欄のまま保存すると変更しません。',
+    external_key_other: '保存済みのキーは別の接続先用です。現在の接続先には送信しません。',
+    external_key_environment: '環境変数のキーを使用します。画面で保存したキーが優先されます。',
+    external_key_unset: '未設定。認証が不要なサーバーでは空欄のままで使えます。',
+    external_key_error: 'Windows の資格情報マネージャーを読み取れません。',
+    external_note: '有効にすると、画面から読み取った文字（周辺の文や用語集を含む）が設定先に送信されます。別の機器に送る場合は HTTPS を推奨します。',
     model: '翻訳モデル', download: 'ダウンロード', cancel: '中止', delete: '削除', load: '読み込む', unload: 'アンロード',
     st_verify: 'ダウンロードしたファイルを確認しています', st_down: 'ダウンロード中', st_part: '途中までダウンロードしてあります（続きから再開できます）',
     st_none: 'ダウンロードされていません', st_ready: '読み込み済み（すぐ翻訳できます）', st_loading: '読み込み中…', st_idle: '読み込まれていません（最初の翻訳のときに読み込みます）',
@@ -400,6 +422,15 @@ const TEXT = {
     sc_devanagari: 'Hindi and others (Devanagari)', sc_ta: 'Tamil', sc_te: 'Telugu',
     tgt_ja: 'Japanese', tgt_easy: 'Easy Japanese', tgt_en: 'English', tgt_ko: 'Korean', tgt_hans: 'Chinese (Simplified)', tgt_hant: 'Chinese (Traditional)',
     easy_note: 'Easy Japanese turns foreign text into plain Japanese. To simplify the Japanese on screen as well, set the source to "Japanese too". The bar shown while selecting a region switches these too.',
+    external_enabled: 'Use an external translation API', external_url: 'API base URL', external_model: 'Model ID',
+    external_plamo: 'PLaMo 3 Translate format (PFML3)', external_save: 'Save connection settings', external_settings: 'Configure external translation API',
+    external_key: 'API key (optional)', external_key_remove: 'Remove saved key',
+    external_key_saved: 'A key is saved for this server. Leave the field blank to keep it.',
+    external_key_other: 'The saved key belongs to another server and will not be sent to this one.',
+    external_key_environment: 'Using the environment variable. A saved key takes precedence.',
+    external_key_unset: 'No key saved. Leave blank for servers that do not require authentication.',
+    external_key_error: 'Could not read Windows Credential Manager.',
+    external_note: 'When enabled, recognized screen text (including surrounding text and glossary terms) is sent to the configured server. Use HTTPS when sending to another device.',
     model: 'Translation model', download: 'Download', cancel: 'Cancel', delete: 'Delete', load: 'Load', unload: 'Unload',
     st_verify: 'Checking the downloaded file', st_down: 'Downloading', st_part: 'Partly downloaded (it can resume)',
     st_none: 'Not downloaded', st_ready: 'Loaded and ready', st_loading: 'Loading…', st_idle: 'Not loaded (loads with the first translation)',
@@ -569,11 +600,22 @@ function statusOf(s) {
 }
 function bar(el, s) { el.style.display = s.progress >= 0 ? 'block' : 'none'; el.firstElementChild.style.width = Math.max(s.progress, 0) + '%'; }
 
+let externalDirty = false, introDeferred = false;
 function render(s) {
   state = s;
+  if (!externalDirty) {
+    $('external_enabled').checked = s.external.enabled;
+    $('external_url').value = s.external.url;
+    $('external_model').value = s.external.model;
+    $('external_plamo').checked = s.external.plamo;
+  }
   document.documentElement.lang = s.ui_lang;
   document.title = s.title;
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
+  const keyStatus = s.external.key_status;
+  $('external_key_status').textContent = T('external_key_' + keyStatus);
+  $('external_key_remove').disabled = keyStatus === 'unset' || keyStatus === 'environment';
+
   options($('source'), [['auto', T('src_auto')], ['ja', T('src_ja')]], s.source);
   options($('target'), [['ja', T('tgt_ja')], ['ja(easy)', T('tgt_easy')], ['en', T('tgt_en')], ['ko', T('tgt_ko')], ['zh-hans', T('tgt_hans')], ['zh-hant', T('tgt_hant')]], s.target);
   options($('models'), s.models.filter(m => !m.family).map(m => [m.file, m.file]), s.model);
@@ -621,8 +663,8 @@ function render(s) {
   $('lic_link').hidden = !licenseUrl(s, m);
   $('lic_agree_row').hidden = !needsLicense(s, m);
   $('delete').disabled = !((m.present || m.partial) && !downloading);
-  $('load').disabled = !(m.present && !downloading && s.engine === 'unloaded');
-  $('unload').disabled = s.engine === 'unloaded';
+  $('load').disabled = s.external.enabled || !(m.present && !downloading && s.engine === 'unloaded');
+  $('unload').disabled = s.external.enabled || s.engine === 'unloaded';
   $('message').hidden = !s.message;
   $('message').textContent = s.message;
   $('version').textContent = s.version;
@@ -631,7 +673,7 @@ function render(s) {
   $('model_folder').textContent = s.model_folder;
   $('folder_pick').disabled = downloading;
   $('folder_reset').disabled = downloading || !s.model_folder_chosen;
-  if (!introOpen && s.intro) {
+  if (!introOpen && !introDeferred && s.intro) {
     introOpen = true; $('intro').classList.add('on');
     if (s.intro_done) step = 2; // opened only to ask for the PLaMo license
   }
@@ -706,6 +748,26 @@ function renderIntro(s, m, downloading) {
   for (const i of [0, 1, 2]) $('how' + i).textContent = hotkey(s.hotkeys[i]);
 }
 function send(cmd, value) { post({ cmd, value }); }
+$('external_api').oninput = () => { externalDirty = true; };
+$('external_api').onsubmit = e => {
+  e.preventDefault();
+  const value = {
+    enabled: $('external_enabled').checked,
+    url: $('external_url').value.trim(),
+    model: $('external_model').value.trim(),
+    plamo: $('external_plamo').checked,
+    api_key: $('external_key').value.trim(),
+    remove_api_key: $('external_key_remove').checked,
+  };
+  if (value.enabled && (!value.url || !value.model)) {
+    (value.url ? $('external_model') : $('external_url')).focus();
+    return;
+  }
+  $('external_key').value = '';
+  $('external_key_remove').checked = false;
+  externalDirty = false;
+  send('external_api', value);
+};
 function ask(title, text, yes, then) {
   $('ask_title').textContent = title; $('ask_text').textContent = text;
   $('ask_yes').textContent = yes; $('ask_no').textContent = T('back');
@@ -789,6 +851,13 @@ function back() {
 for (const b of document.querySelectorAll('[data-back]')) b.onclick = back;
 for (const b of document.querySelectorAll('[data-next]')) b.onclick = () => go(step + 1);
 for (const b of document.querySelectorAll('[data-skip]')) b.onclick = () => go(3);
+for (const b of document.querySelectorAll('[data-external-settings]')) b.onclick = () => {
+  introDeferred = true;
+  introOpen = false;
+  $('intro').classList.remove('on');
+  show('model');
+  $('external_enabled').focus();
+};
 $('lic_agree').onchange = () => go(step);
 $('intro_download').onclick = () => {
   const m = state.models.find(x => x.file === state.model) ?? {};

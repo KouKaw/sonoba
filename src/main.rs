@@ -11,6 +11,8 @@ mod capture;
 mod toast;
 mod config;
 mod engine;
+mod external_api;
+mod api_credentials;
 mod i18n;
 mod models;
 mod ocr;
@@ -1078,7 +1080,7 @@ unsafe extern "system" fn on_location(_: HWINEVENTHOOK, _: u32, window: HWND, ob
 
 unsafe fn begin_select(live: bool) {
     let config = config::get();
-    if models::needs_license(&config.model) && !config.license_accepted {
+    if !config.external.enabled && models::needs_license(&config.model) && !config.license_accepted {
         return settings::open(); // which asks
     }
     UI.with(|ui| unsafe {
@@ -2389,7 +2391,7 @@ fn main() {
             MessageBoxW(null_mut(), warning.as_ptr(), w!("Sonoba"), MB_OK | MB_ICONWARNING);
         }
         let config = config::get();
-        if !hotkeys_ok || (models::needs_license(&config.model) && !config.license_accepted) || !models::is_present(&config.model) {
+        if !hotkeys_ok || (!config.external.enabled && ((models::needs_license(&config.model) && !config.license_accepted) || !models::is_present(&config.model))) {
             settings::open();
         }
 

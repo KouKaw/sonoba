@@ -158,12 +158,21 @@ fn state() -> Value {
         _ => "unloaded",
     };
     let hotkeys: Vec<Value> = config.hotkeys.iter().map(|h| json!({ "mods": h.mods, "key": h.key })).collect();
+    let key_status = match crate::api_credentials::read() {
+        Ok(Some((endpoint, _))) if config.external.endpoint().as_ref() == Ok(&endpoint) => "saved",
+        Ok(Some(_)) => "other",
+        Ok(None) if std::env::var("SONOBA_EXTERNAL_API_KEY").is_ok_and(|key| !key.trim().is_empty()) => "environment",
+        Ok(None) => "unset",
+        Err(_) => "error",
+    };
     json!({
         "title": t("Sonoba の設定"),
         "version": env!("CARGO_PKG_VERSION"),
         "folder": data_dir().display().to_string(),
         "models": list,
         "model": config.model,
+        "external": { "enabled": config.external.enabled, "url": config.external.url,
+                      "model": config.external.model, "plamo": config.external.plamo, "key_status": key_status },
         "model_folder": models::folder().display().to_string(),
         "model_folder_chosen": !config.model_folder.is_empty(),
         "progress": models::PROGRESS.load(Ordering::Relaxed),
@@ -195,7 +204,7 @@ fn state() -> Value {
         "keep_history": config.keep_history,
         "autostart": autostart(),
         "license_accepted": config.license_accepted,
-        "intro": (models::needs_license(&config.model) && !config.license_accepted) || (!config.intro_done && !models::is_present(&config.model)),
+        "intro": !config.external.enabled && ((models::needs_license(&config.model) && !config.license_accepted) || (!config.intro_done && !models::is_present(&config.model))),
         "intro_done": config.intro_done,
     })
 }
@@ -260,7 +269,8 @@ fn choice_changed(change: impl FnOnce(&mut config::Config)) {
     config::update(change);
     if engine::STATE.load(Ordering::Relaxed) != engine::UNLOADED {
         request_unload();
-        if models::is_present(&config::get().model) {
+        let config = config::get();
+        if !config.external.enabled && models::is_present(&config.model) {
             request_load();
         }
     }
@@ -323,6 +333,35 @@ fn on_message(text: &str) {
             }
         }
         "model" => choice_changed(|c| c.model = text_value),
+        "external_api" => {
+            let external = crate::external_api::Config {
+                enabled: value["enabled"].as_bool().unwrap_or(false),
+                url: value["url"].as_str().unwrap_or("").trim().to_string(),
+                model: value["model"].as_str().unwrap_or("").trim().to_string(),
+                plamo: value["plamo"].as_bool().unwrap_or(false),
+            };
+            let new_key = value["api_key"].as_str().unwrap_or("").trim();
+            let remove_key = value["remove_api_key"].as_bool().unwrap_or(false);
+            let result = (|| -> Result<(), String> {
+                if external.enabled {
+                    external.validate()?;
+                }
+                if remove_key && !new_key.is_empty() {
+                    return Err("External API: choose either to replace or to remove the key.".into());
+                }
+                if !new_key.is_empty() {
+                    crate::api_credentials::write(&external.endpoint()?, new_key)?;
+                } else if remove_key {
+                    crate::api_credentials::delete()?;
+                }
+                Ok(())
+            })();
+            if let Err(error) = result {
+                MESSAGE.set(error);
+            } else {
+                choice_changed(|c| c.external = external);
+            }
+        }
         "model_folder_pick" => unsafe {
             PostMessageW(window(), PICK_FOLDER, 0, 0);
         },
